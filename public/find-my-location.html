@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Find My Location</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+  #map { height: 100%; width: 100%; background: #e8eef2; }
+  #panel {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1000;
+    background: rgba(255,255,255,.96); border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.25); max-width: 520px; margin: 0 auto;
+  }
+  #status { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
+  #coords { font-size: 13px; color: #444; margin: 0 0 10px; word-break: break-all; }
+  button {
+    width: 100%; padding: 13px; font-size: 16px; font-weight: 600;
+    border: 0; border-radius: 10px; background: #1a73e8; color: #fff;
+  }
+  button:disabled { background: #9db8d9; }
+  #gmaps { display: none; text-align: center; margin-top: 10px; font-size: 14px; }
+  #directions { display: block; text-align: center; margin-top: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <p id="status">Tap the button, then allow location when your phone asks.</p>
+  <p id="coords"></p>
+  <button id="find" type="button">Find my location</button>
+  <a id="gmaps" target="_blank" rel="noopener">Open this spot in Google Maps</a>
+  <a id="directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.436155,-81.764632" target="_blank" rel="noopener">Directions to the center point</a>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  var CENTER = [38.436155, -81.764632];
+  var map = L.map('map').setView(CENTER, 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  L.marker(CENTER).addTo(map).bindPopup('Center point');
+
+  var marker = null, circle = null;
+  var statusEl = document.getElementById('status');
+  var coordsEl = document.getElementById('coords');
+  var btn = document.getElementById('find');
+  var gmaps = document.getElementById('gmaps');
+
+  btn.addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      statusEl.textContent = 'This browser does not support geolocation.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Locating…';
+    statusEl.textContent = 'Waiting for your phone to share its location…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      var acc = Math.round(pos.coords.accuracy);
+      map.setView([lat, lng], 16);
+      if (marker) map.removeLayer(marker);
+      if (circle) map.removeLayer(circle);
+      marker = L.marker([lat, lng]).addTo(map).bindPopup('You are here!').openPopup();
+      circle = L.circle([lat, lng], { radius: pos.coords.accuracy }).addTo(map);
+      var distM = map.distance([lat, lng], CENTER);
+      var dist = distM < 1609 ? Math.round(distM) + ' metres' : (distM / 1609.344).toFixed(1) + ' miles';
+      statusEl.textContent = 'Found you — accurate to about ' + acc + ' metres, ' + dist + ' from the center point.';
+      coordsEl.textContent = lat.toFixed(6) + ', ' + lng.toFixed(6);
+      gmaps.href = 'https://www.google.com/maps?q=' + lat + ',' + lng;
+      gmaps.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Find my location again';
+    }, function (err) {
+      var msg = 'Location failed. Please check your permissions and try again.';
+      if (err.code === 1) msg = 'Location was blocked. Allow location for this page in Chrome site settings, then tap again.';
+      if (err.code === 2) msg = 'Your phone could not determine its location. Check that device Location is on, then tap again.';
+      if (err.code === 3) msg = 'Locating timed out. Tap again — it usually works on the second try.';
+      statusEl.textContent = msg;
+      btn.disabled = false;
+      btn.textContent = 'Try again';
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+</script>
+</body>
+</html>
