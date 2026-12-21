@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Darlie Withrow",
+  description: "Learning affiliate marketing with free AI tools",
+  openGraph: { title: "Darlie Withrow", description: "Learning affiliate marketing with free AI tools", url: "https://www.darlie.space", siteName: "darlie.space", images: [{ url: "https://www.darlie.space/og.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: "Darlie Withrow", description: "Learning affiliate marketing with free AI tools", images: ["https://www.darlie.space/og.png"] },
+};
 export default function Home() {
   const btn: React.CSSProperties = { display: "block", padding: "1rem 1.25rem", margin: "0 0 .8rem", borderRadius: 16, background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.14)", color: "#fff", textDecoration: "none", fontWeight: 600, fontSize: "1.02rem" };
   const small: React.CSSProperties = { display: "block", marginTop: ".3rem", fontWeight: 400, color: "#aebdd2", fontSize: ".86rem", lineHeight: 1.45 };
